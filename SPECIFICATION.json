@@ -1,0 +1,14 @@
+{
+  "name": "ESP-OS WebSocket",
+  "version": "0.2.0",
+  "profile": "RFC 6455 HTTP/1.1 client and server, no negotiated extensions",
+  "references": [
+    "https://www.rfc-editor.org/rfc/rfc6455.html",
+    "https://www.iana.org/assignments/websocket/websocket.xhtml",
+    "https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/protocols/esp_tls.html"
+  ],
+  "implementation_license": "MIT",
+  "vendored_sources": [],
+  "native_optional_dependency": "OpenSSL >= 3.0, installed by the caller",
+  "esp_idf_dependencies": ["grasp", "esp-tls", "mbedtls", "esp_timer", "esp_hw_support", "lwip"]
+}

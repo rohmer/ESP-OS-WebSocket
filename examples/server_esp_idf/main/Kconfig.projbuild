@@ -1,0 +1,16 @@
+menu "WebSocket server example"
+    config WEBSOCKET_SERVER_BIND
+        string "IPv4 bind address"
+        default "0.0.0.0"
+    config WEBSOCKET_SERVER_PORT
+        int "WSS listening port"
+        range 1 65535
+        default 8443
+    config WEBSOCKET_SERVER_ORIGIN
+        string "Exact allowed browser page Origin"
+        default "http://127.0.0.1:8000"
+    config WEBSOCKET_SERVER_RUN_SECONDS
+        int "Finite service duration in seconds"
+        range 5 3600
+        default 60
+endmenu

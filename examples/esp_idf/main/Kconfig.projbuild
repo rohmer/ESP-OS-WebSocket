@@ -1,0 +1,23 @@
+menu "WebSocket example"
+    config WEBSOCKET_EXAMPLE_HOST
+        string "WebSocket server hostname"
+        default "server.example.invalid"
+    config WEBSOCKET_EXAMPLE_PORT
+        int "TLS port"
+        range 1 65535
+        default 443
+    config WEBSOCKET_EXAMPLE_TARGET
+        string "Request target, including optional query"
+        default "/echo"
+    config WEBSOCKET_EXAMPLE_SNTP_SERVER
+        string "SNTP server for certificate validity time"
+        default "pool.ntp.org"
+    choice WEBSOCKET_EXAMPLE_CA
+        prompt "Server trust source"
+        default WEBSOCKET_EXAMPLE_CERTIFICATE_BUNDLE
+        config WEBSOCKET_EXAMPLE_CERTIFICATE_BUNDLE
+            bool "SDK certificate bundle"
+        config WEBSOCKET_EXAMPLE_CUSTOM_CA
+            bool "Custom public CA PEM in main/trusted_ca.pem"
+    endchoice
+endmenu

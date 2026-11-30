@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.22)
+project(websocket_server_example LANGUAGES CXX)
+add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../../../components/websocket" "${CMAKE_CURRENT_BINARY_DIR}/websocket")
+add_executable(websocket_server_example main.cpp)
+target_compile_features(websocket_server_example PRIVATE cxx_std_20)
+target_link_libraries(websocket_server_example PRIVATE websocket::websocket)

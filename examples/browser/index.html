@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESP-OS WebSocket server demo</title>
+<style>
+body{font:16px system-ui;max-width:760px;margin:2rem auto;padding:0 1rem;background:#f4f6f9;color:#18232e}label{display:block;margin:1rem 0 .3rem}input{box-sizing:border-box;width:100%;padding:.65rem}button{margin:.7rem .4rem .3rem 0;padding:.6rem 1rem}pre{background:white;border:1px solid #cad3dc;padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere;min-height:10rem}small{display:block;line-height:1.5}
+</style>
+<h1>ESP-OS WebSocket server</h1>
+<small>Serve this page from an Origin allowed by the server. WSS requires a certificate trusted by this browser for the exact host in the URL.</small>
+<label for="url">WebSocket URL</label><input id="url" value="ws://127.0.0.1:8765/ws" spellcheck="false">
+<button id="connect">Connect</button><button id="disconnect" disabled>Disconnect</button>
+<label for="message">Text to echo</label><input id="message" value="Hello from the browser">
+<button id="text" disabled>Send text</button><button id="binary" disabled>Send binary</button>
+<p id="status" role="status">Disconnected</p><pre id="log" aria-label="Messages"></pre>
+<script>
+'use strict';
+let socket;
+const byId=id=>document.getElementById(id);
+const log=value=>{const target=byId('log');target.textContent=(target.textContent+value+'\n').slice(-16000);};
+const ready=connected=>{byId('connect').disabled=connected;byId('disconnect').disabled=!connected;byId('text').disabled=!connected;byId('binary').disabled=!connected;};
+byId('connect').onclick=()=>{
+  if(socket&&socket.readyState<2)return;
+  try{
+    const candidate=new URL(byId('url').value);
+    if(!['ws:','wss:'].includes(candidate.protocol))throw new Error('Use ws:// or wss://');
+    socket=new WebSocket(candidate.href,'echo');socket.binaryType='arraybuffer';
+    byId('status').textContent='Connecting';byId('connect').disabled=true;
+    socket.onopen=()=>{ready(true);byId('status').textContent='Connected';log('Opened; protocol='+socket.protocol);};
+    socket.onmessage=event=>log(typeof event.data==='string'?'Text: '+event.data:'Binary: '+Array.from(new Uint8Array(event.data)).join(', '));
+    socket.onerror=()=>{byId('status').textContent='Connection error';log('Connection failed. Check the URL, allowed Origin and certificate trust.');};
+    socket.onclose=event=>{ready(false);byId('status').textContent='Disconnected';log('Closed: '+event.code+(event.reason?' '+event.reason:''));};
+  }catch(error){ready(false);byId('status').textContent='Connection error';log(error.message);}
+};
+byId('disconnect').onclick=()=>socket&&socket.close(1000,'browser done');
+byId('text').onclick=()=>{if(socket&&socket.readyState===WebSocket.OPEN)socket.send(byId('message').value);};
+byId('binary').onclick=()=>{if(socket&&socket.readyState===WebSocket.OPEN)socket.send(new Uint8Array([0,1,2,127,255]));};
+window.addEventListener('pagehide',()=>{if(socket)socket.close(1000,'page closed');});
+</script></html>
